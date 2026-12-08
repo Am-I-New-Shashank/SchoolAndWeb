@@ -11,21 +11,18 @@ type CookieToSet = {
 export async function createClient() {
   const cookieStore = await cookies();
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  // Support both modern publishable keys and legacy anon-key deployments.
   const supabaseKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
-    console.error("E-School Supabase configuration is incomplete.", {
-      hasUrl: Boolean(supabaseUrl),
-      hasPublishableKey: Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
-      hasLegacyAnonKey: Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
-    });
-    throw new Error("E-School database connection is not configured. Check the Supabase URL and public API key in the deployment environment.");
+    throw new Error(
+      "E-School database connection is not configured. Check Supabase environment variables."
+    );
   }
 
-  const client = createServerClient<Database>(supabaseUrl, supabaseKey, {
+  return createServerClient<Database>(supabaseUrl, supabaseKey, {
+    db: { schema: "eschool" },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -41,6 +38,4 @@ export async function createClient() {
       }
     }
   });
-
-  return client.schema("eschool");
 }
